@@ -19,8 +19,7 @@ Prerequisites: Python 3.13, uv, PostgreSQL 16 (or Docker, see below).
    Use two different databases: the test suite drops all tables when it finishes.
 
    On Ubuntu, open the PostgreSQL shell as the administrator with `sudo -u postgres psql`, then run:
-   If you are not on Ubuntu, run the same commands as a PostgreSQL superuser (for example, on macOS with Homebrew, the `postgres` user or your own administrator role).
-   
+      
    ```sql
    CREATE ROLE activity_user WITH LOGIN PASSWORD 'your_password';
    CREATE DATABASE activities_audit OWNER activity_user;
@@ -30,6 +29,9 @@ Prerequisites: Python 3.13, uv, PostgreSQL 16 (or Docker, see below).
    Replace `your_password` with a strong password. To avoid storing it in your shell history,
    you can run `CREATE ROLE activity_user WITH LOGIN;` and then `\password activity_user` instead.
    Leave the shell with `\q`.
+
+   If you are not on Ubuntu, run the same commands as a PostgreSQL superuser (for example, on macOS with Homebrew, the `postgres` user or your own administrator role).
+
 3. Store the role's password in a file: create `secrets/db_password.txt` containing only the password, on a single line.
    This file is ignored by Git. Never commit it, and never put the password in `.env`.
 4. Copy `.env.example` to `.env` and fill in the values:
@@ -85,21 +87,21 @@ Limitations:
 
 ### Container image (Trivy)
 
-Image `activity-tracker-api` scanned on 2026-11-27 with Trivy 0.76.2 (`trivy image --ignore-unfixed activity-tracker-api`), after a rebuild with `--no-cache --pull`, on a Debian 13.8 base image:
+Image `activity-tracker-api` scanned on 2026-12-01 with Trivy 0.76.2 (`trivy image --ignore-unfixed activity-tracker-api`), after a rebuild with `--no-cache --pull`, on a Debian 13.8 base image:
 
 - Base image: 0 fixable vulnerabilities.
 - Python dependencies installed in the project virtualenv: 0 findings.
 - `uv` binaries: 0 findings.
 
-A full scan without the flag (`trivy image activity-tracker-api`, same day) reports 222 findings in the Debian base image (53 HIGH, 0 CRITICAL). None of them has an upstream fix yet. The Python dependencies still report 0 findings.
+A full scan without the flag (`trivy image activity-tracker-api`, same day) reports 226 findings in the Debian base image (53 HIGH, 0 CRITICAL, 13 UNKNOWN, 84 LOW, 76 MEDIUM). None of them has an upstream fix yet. The Python dependencies still report 0 findings.
 
 The `--ignore-unfixed` flag hides vulnerabilities that have no upstream fix yet, so they are not counted in the first list. The full scan shows them for transparency. These numbers change as the vulnerability database and the Debian packages are updated, so the scan is repeated each time the image is rebuilt.
 
 The image runs as a non-root user, and the Python interpreter's pip has been removed from the final image.
 
 ### Static analysis (Semgrep)
-Scanned on 2026-11-20 with Semgrep 1.186.0 (`semgrep ci`, Pro engine, free account):
-- Code: 0 findings across all 18 git-tracked files (about 145,000 rules, including the community OWASP Top Ten and security-audit packs).
+Scanned on 2026-12-01 with Semgrep 1.186.0 (`semgrep ci`, Pro engine, free account):
+- Code: 0 findings across all 18 git-tracked files (about 146,000 rules, including the community OWASP Top Ten and security-audit packs).
 - Dependencies: 0 findings for the 36 packages in `uv.lock`.
 
 Limitation: static analysis does not check business logic. Authorization rules, for example, will need dedicated tests once authentication is added.
